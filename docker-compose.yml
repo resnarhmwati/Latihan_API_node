@@ -1,0 +1,35 @@
+version: "3.8"
+
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    depends_on:
+      - mysql
+
+  mysql:
+    image: mysql:8
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: db_sekolah
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+
+      # TAMBAHKAN KODE INI DI BAWAHNYA
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    ports:
+      - "8080:80"
+    environment:
+      - PMA_HOST=mysql # PENTING: Kata "mysql" ini harus sama persis dengan nama service database kamu di atas
+      - PMA_PORT=3306
+    depends_on:
+      - mysql # Sesuaikan dengan nama service database kamu
+
+volumes:
+  mysql_data:
